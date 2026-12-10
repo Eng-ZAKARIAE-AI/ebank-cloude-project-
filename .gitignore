@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+target/
+__pycache__/
+.venv/
+*.pyc
+*.pem
+*.sqlite3
+.azure/

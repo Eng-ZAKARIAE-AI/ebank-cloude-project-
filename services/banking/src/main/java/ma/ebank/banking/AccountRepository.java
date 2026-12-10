@@ -1,0 +1,16 @@
+package ma.ebank.banking;
+
+import jakarta.persistence.LockModeType;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+interface AccountRepository extends JpaRepository<Account, String> {
+    List<Account> findAllByOwnerOrderByNumber(String owner);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Account a where a.number in :numbers order by a.number")
+    List<Account> lockAccounts(@Param("numbers") List<String> numbers);
+}
