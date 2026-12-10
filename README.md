@@ -81,6 +81,7 @@ Références Microsoft Learn pour [l’ingress de Container Apps](https://learn.
    ```
 
 3. Entrer un mot de passe dédié à la démo Azure quand le script le demande. Le script prépare le réseau privé, PostgreSQL, le registre, les identités managées, Key Vault et la fédération OIDC. Il conserve le matériel généré dans `.azure/`, un dossier ignoré par Git à garder pour reprendre la configuration avec les mêmes secrets en cas d’interruption.
+   Si la région refuse la taille `Standard_B1ms` par défaut, choisir une taille disponible et vérifier son tarif. Pour une instance General Purpose en France Central, relancer le script avec `AZURE_POSTGRES_SKU=Standard_D2ads_v5` et `AZURE_POSTGRES_TIER=GeneralPurpose`.
 4. Copier les trois secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) et les quatre variables (`AZURE_RESOURCE_GROUP`, `AZURE_ACR_NAME`, `AZURE_VAULT_NAME`, `AZURE_POSTGRES_HOST`) affichés par le script dans l’environnement GitHub `azure-demo`. Le mot de passe de démo et les secrets PostgreSQL restent dans Key Vault côté Azure.
 5. Pousser sur `main` ou relancer le workflow depuis l’onglet **Actions** si le commit est déjà publié. Après réussite, le résumé du job GitHub affiche l’URL HTTPS publique. Les utilisateurs `salma` et `amine` se connectent avec le mot de passe choisi à l’étape 3.
 

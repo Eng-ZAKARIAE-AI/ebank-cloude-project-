@@ -44,6 +44,7 @@ jq -n --rawfile password "$state/postgres-admin-password" \
 
 outputs=$(az deployment group create --resource-group "$group" --name ebank-foundation \
   --template-file infra/azure/foundation.bicep --parameters @"$state/foundation.parameters.json" \
+  postgresSkuName="${AZURE_POSTGRES_SKU:-Standard_B1ms}" postgresSkuTier="${AZURE_POSTGRES_TIER:-Burstable}" \
   --query properties.outputs -o json)
 acr=$(jq -er '.acrName.value' <<< "$outputs")
 vault=$(jq -er '.vaultName.value' <<< "$outputs")

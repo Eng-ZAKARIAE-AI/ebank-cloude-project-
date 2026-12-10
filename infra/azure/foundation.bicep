@@ -1,5 +1,7 @@
 param location string = resourceGroup().location
 param postgresAdmin string = 'ebankadmin'
+param postgresSkuName string = 'Standard_B1ms'
+param postgresSkuTier string = 'Burstable'
 @secure()
 param postgresPassword string
 
@@ -41,36 +43,43 @@ resource network 'Microsoft.Network/virtualNetworks@2023-09-01' = {
   location: location
   properties: {
     addressSpace: { addressPrefixes: ['10.42.0.0/16'] }
-  }
-}
-
-resource containerSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' = {
-  parent: network
-  name: 'container-apps'
-  properties: {
-    addressPrefix: '10.42.0.0/23'
-    delegations: [
+    subnets: [
       {
         name: 'container-apps'
-        properties: { serviceName: 'Microsoft.App/environments' }
+        properties: {
+          addressPrefix: '10.42.0.0/23'
+          delegations: [
+            {
+              name: 'container-apps'
+              properties: { serviceName: 'Microsoft.App/environments' }
+            }
+          ]
+        }
+      }
+      {
+        name: 'postgres'
+        properties: {
+          addressPrefix: '10.42.2.0/27'
+          delegations: [
+            {
+              name: 'postgres'
+              properties: { serviceName: 'Microsoft.DBforPostgreSQL/flexibleServers' }
+            }
+          ]
+        }
       }
     ]
   }
 }
 
-resource postgresSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' = {
+resource containerSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
+  parent: network
+  name: 'container-apps'
+}
+
+resource postgresSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
   parent: network
   name: 'postgres'
-  properties: {
-    addressPrefix: '10.42.2.0/27'
-    delegations: [
-      {
-        name: 'postgres'
-        properties: { serviceName: 'Microsoft.DBforPostgreSQL/flexibleServers' }
-      }
-    ]
-  }
-  dependsOn: [containerSubnet]
 }
 
 resource postgresDns 'Microsoft.Network/privateDnsZones@2020-06-01' = {
@@ -89,9 +98,9 @@ resource postgresDnsLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@
 }
 
 resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
-  name: 'ebank-${suffix}'
+  name: 'ebank-db-${suffix}'
   location: location
-  sku: { name: 'Standard_B1ms', tier: 'Burstable' }
+  sku: { name: postgresSkuName, tier: postgresSkuTier }
   properties: {
     version: '16'
     administratorLogin: postgresAdmin
