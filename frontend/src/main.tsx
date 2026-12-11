@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowDownLeft, ArrowRight, ArrowUpRight, Building2, CircleCheck,
-  Clock3, LayoutDashboard, LogOut, ShieldCheck, Wallet,
+  Clock3, Eye, EyeOff, LayoutDashboard, LockKeyhole, LogOut, ShieldCheck, Wallet, Wifi,
 } from 'lucide-react';
 import { api, ApiError, money, parseAmount } from './api';
 import type { Account, Operation, Receipt, Session } from './api';
@@ -16,6 +16,31 @@ function Brand() {
 function Login({ onLogin }: { onLogin: (session: Session) => void }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const tiltFrame = useRef(0);
+
+  function tiltCard(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'touch') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = requestAnimationFrame(() => {
+      cardRef.current?.style.setProperty('--rotate-x', `${-y * 10}deg`);
+      cardRef.current?.style.setProperty('--rotate-y', `${x * 14}deg`);
+      cardRef.current?.style.setProperty('--glare-x', `${x * 34}px`);
+      cardRef.current?.style.setProperty('--glare-y', `${y * 34}px`);
+    });
+  }
+
+  function resetCard() {
+    cancelAnimationFrame(tiltFrame.current);
+    cardRef.current?.style.setProperty('--rotate-x', '0deg');
+    cardRef.current?.style.setProperty('--rotate-y', '0deg');
+    cardRef.current?.style.setProperty('--glare-x', '0px');
+    cardRef.current?.style.setProperty('--glare-y', '0px');
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,18 +60,54 @@ function Login({ onLogin }: { onLogin: (session: Session) => void }) {
   }
 
   return <main className="login-page">
-    <section className="login-intro"><Brand />
-      <div><p className="intro-label">ESPACE CLIENT</p><h1>Gérez vos comptes en ligne.</h1>
-        <p>Consultez vos soldes et effectuez vos virements dans un espace unique.</p></div>
+    <section className="login-intro">
+      <div className="ambient-orb orb-one" /><div className="ambient-orb orb-two" />
+      <div className="architectural-grid" />
+      <div className="intro-brand"><Brand /></div>
+      <div className="intro-content">
+        <p className="intro-label">ESPACE CLIENT</p>
+        <h1>Gérez vos comptes en ligne.</h1>
+        <p className="intro-copy">Consultez vos soldes et effectuez vos virements dans un espace unique.</p>
+        <div className="bank-card-stage" ref={cardRef} onPointerMove={tiltCard} onPointerLeave={resetCard}>
+          <div className="virtual-card" aria-hidden="true">
+            <div className="card-glare" />
+            <div className="card-header"><span>EBank</span><Wifi size={24} /></div>
+            <div className="card-chip"><span /><span /></div>
+            <p className="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;4242</p>
+            <div className="card-footer"><span><small>Titulaire</small>CLIENT EBANK</span>
+              <span><small>Expire</small>09/29</span></div>
+          </div>
+        </div>
+      </div>
       <div className="login-note"><ShieldCheck size={18} /> Banque de démonstration</div>
     </section>
     <section className="login-body">
       <form className="login-form" onSubmit={submit}>
-        <h2>Connexion</h2><p className="muted">Accédez à votre espace EBank.</p>
-        <label>Identifiant<input name="username" autoComplete="username" required maxLength={150} /></label>
-        <label>Mot de passe<input name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
+        <div className="form-heading"><span className="form-icon"><LockKeyhole size={21} /></span>
+          <div><h2>Connexion</h2><p className="muted">Accédez à votre espace EBank.</p></div></div>
+        <label className="floating-field">
+          <input name="username" placeholder=" " autoComplete="username" required maxLength={150} />
+          <span>Identifiant</span>
+        </label>
+        <label className="floating-field password-field">
+          <input name="password" type={showPassword ? 'text' : 'password'} placeholder=" "
+            autoComplete="current-password" required maxLength={128} />
+          <span>Mot de passe</span>
+          <button type="button" onClick={() => setShowPassword(value => !value)}
+            aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            aria-pressed={showPassword}>
+            {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+          </button>
+        </label>
+        <div className="form-options">
+          <label className="remember-field"><input type="checkbox" name="remember" /> <span>Se souvenir de moi</span></label>
+          <a href="#mot-de-passe-oublie">Mot de passe oublié ?</a>
+        </div>
         {error && <p className="notice error" role="alert">{error}</p>}
-        <button className="primary" disabled={pending}>{pending ? 'Connexion…' : 'Se connecter'} <ArrowRight size={18} /></button>
+        <button className="primary login-submit" disabled={pending}>
+          {pending ? <><span className="spinner" aria-hidden="true" />Connexion…</>
+            : <>Se connecter <ArrowRight className="button-arrow" size={18} /></>}
+        </button>
       </form>
     </section>
   </main>;
