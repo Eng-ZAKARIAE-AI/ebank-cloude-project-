@@ -14,6 +14,8 @@ Les comptes, les clients et les fonds sont fictifs. Les paiements par carte, les
 
 ## Démarrer en local
 
+La version déployée sur Azure est disponible à l’adresse [EBank — Espace client](http://102.37.105.205:8080/).
+
 Exécuter ces commandes à la racine du dépôt avec Docker et Docker Compose v2.
 
 ```sh
