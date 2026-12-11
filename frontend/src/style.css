@@ -1,3 +1,7 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #172c26;
@@ -55,7 +59,7 @@ input, select {
 .success svg { flex: none; margin-top: .1rem; }
 .success small { display: block; margin-top: .25rem; }
 .login-page {
-  --forest: #134632;
+  --forest: #14452F;
   --off-white: #f7f7f3;
   min-height: 100vh;
   display: grid;
@@ -248,7 +252,7 @@ input, select {
   box-shadow: inset 0 1px 3px rgba(19, 70, 50, .045);
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
-.floating-field > span {
+.floating-field > :is(span, label) {
   position: absolute;
   left: .9rem;
   top: 1.05rem;
@@ -276,9 +280,9 @@ input, select {
   outline: none;
   box-shadow: 0 0 0 3px rgba(19, 70, 50, .13), inset 0 1px 3px rgba(19, 70, 50, .04);
 }
-.floating-field input:focus + span,
-.floating-field input:not(:placeholder-shown) + span,
-.floating-field input:-webkit-autofill + span {
+.floating-field input:focus + :is(span, label),
+.floating-field input:not(:placeholder-shown) + :is(span, label),
+.floating-field input:-webkit-autofill + :is(span, label) {
   transform: translateY(-.65rem) scale(.78);
   color: var(--forest);
   font-weight: 700;
@@ -300,11 +304,19 @@ input, select {
 }
 .password-field button:hover { color: var(--forest); background: rgba(19, 70, 50, .08); }
 .password-field button:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
-.form-options { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .82rem; }
-.remember-field { display: flex; grid-template-columns: none; align-items: center; gap: .45rem; font-weight: 500; color: #40564d; cursor: pointer; }
-.remember-field input { width: 16px; min-height: 16px; accent-color: var(--forest); }
-.form-options a { color: var(--forest); font-weight: 650; text-decoration: none; }
-.form-options a:hover { text-decoration: underline; }
+.auth-switch {
+  padding-top: .95rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.auth-switch a { color: var(--forest); font-weight: 700; text-underline-offset: .2em; }
+.auth-switch a:hover { color: #0d3827; }
+.auth-errors { padding-left: 1.15rem; margin: 0; }
+.auth-errors li + li { margin-top: .35rem; }
+.floating-field input[aria-invalid="true"] { border-color: #a64a43; }
 .login-submit {
   position: relative;
   overflow: hidden;
@@ -372,14 +384,18 @@ input, select {
 .account-card[aria-pressed="true"] { background: #e4f2e8; border-color: #a5c9b3; }
 .account-title { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: #355a4a; }
 .account-card strong { font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.045em; }
-.account-card small, .operations small { color: var(--muted); }
+.account-card small, .history-table small { color: var(--muted); }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: clamp(1rem, 3vw, 1.5rem); }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .section-head select { width: auto; max-width: 100%; min-height: 38px; font-size: .84rem; }
-.operations { list-style: none; margin: 0; padding: 0; }
-.operations li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; border-top: 1px solid var(--line); padding: .85rem 0; }
-.operations li:first-child { border-top: 0; }
-.operations small { display: block; margin-top: .2rem; }
+.total-balance { background: #14452f; border-color: #14452f; color: #f6fff9; }
+.history-table { width: 100%; min-width: 510px; border-collapse: collapse; text-align: left; }
+.history-table th, .history-table td { padding: .8rem .5rem; border-bottom: 1px solid var(--line); }
+.history-table th { color: var(--muted); font-size: .8rem; }
+.history-table td:nth-child(n+2) { white-space: nowrap; }
+.history-table td:last-child, .history-table th:last-child { text-align: right; }
+.history-table small { display: block; margin-top: .2rem; }
+.history-table .direction { flex: none; }
 .direction { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #edf0ed; }
 .incoming { background: #e0f3e8; color: var(--green); }
 .positive { color: var(--green); }
@@ -402,7 +418,6 @@ input, select {
 @media (max-width: 470px) {
   .title-row, .section-head { align-items: flex-start; flex-direction: column; }
   .login-form { padding: 1.35rem; border-radius: 18px; }
-  .form-options { align-items: flex-start; flex-direction: column; }
   .bank-card-stage { width: min(88%, 285px); }
 }
 @media (prefers-reduced-motion: reduce) {

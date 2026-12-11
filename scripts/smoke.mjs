@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const origin = (process.env.EBANK_URL || 'http://localhost:8080').replace(/\/$/, '');
+const origin = (process.env.EBANK_URL || 'http://localhost').replace(/\/$/, '');
 const password = process.env.DEMO_PASSWORD || 'EBank-Demo-2026';
 
 function request(path, { token, body, key } = {}) {
@@ -34,6 +34,7 @@ async function ready(path, check) {
 }
 
 await ready('/', async response => assert.match(await response.text(), /<title>EBank/));
+await ready('/register', async response => assert.match(await response.text(), /<title>EBank/));
 for (const path of ['/api/auth/health', '/api/banking/health']) {
   await ready(path, async response => assert.equal((await response.json()).status, 'UP'));
 }
@@ -44,6 +45,86 @@ if (process.argv.includes('--health-only')) process.exit(0);
 async function login(username, suppliedPassword = password) {
   return request('/api/auth/login', { body: { username, password: suppliedPassword } });
 }
+
+const registrationId = randomUUID();
+const registrationPassword = 'Cv7!' + randomUUID();
+const registration = {
+  username: 'client-' + registrationId,
+  full_name: 'Compte de test',
+  email: registrationId + '@example.test',
+  password: registrationPassword,
+  confirm_password: registrationPassword,
+};
+const register = body => request('/api/auth/register', { body });
+
+const invalid = await register({ ...registration, username: 'nom invalide', email: 'adresse-invalide' });
+assert.equal(invalid.status, 400);
+const invalidFields = await invalid.json();
+assert.equal(invalidFields.username.length, 1);
+assert.equal(invalidFields.email.length, 1);
+const weak = await register({ ...registration, password: '123', confirm_password: 'different' });
+assert.equal(weak.status, 400);
+const weakFields = await weak.json();
+assert.match(weakFields.password.join(' '), /caractères/);
+assert.match(weakFields.confirm_password.join(' '), /ne correspondent pas/);
+
+const created = await register({ ...registration, email: registration.email.toUpperCase() });
+assert.equal(created.status, 201);
+const profile = await created.json();
+assert.equal(profile.email, registration.email);
+assert.equal(profile.username, registration.username);
+assert.equal(profile.full_name, registration.full_name);
+assert.equal(typeof profile.id, 'number');
+assert.equal(profile.password, undefined);
+
+const duplicate = await register(registration);
+assert.equal(duplicate.status, 400);
+const duplicateFields = await duplicate.json();
+assert.match(duplicateFields.username.join(' '), /déjà utilisé/);
+assert.match(duplicateFields.email.join(' '), /déjà utilisée/);
+
+const sharedEmail = { ...registration, email: 'shared-' + registration.email };
+const concurrent = await Promise.all([
+  register({ ...sharedEmail, username: 'first-' + registrationId }),
+  register({ ...sharedEmail, username: 'second-' + registrationId }),
+]);
+assert.deepEqual(concurrent.map(response => response.status).sort(), [201, 400]);
+assert.match((await concurrent.find(response => response.status === 400).json()).email.join(' '), /déjà utilisée/);
+
+const registeredLogin = await request('/api/auth/login', {
+  body: { email: profile.email, password: registrationPassword },
+});
+assert.equal(registeredLogin.status, 200);
+const { access_token: registeredAccess, refresh_token: registeredRefresh } = await registeredLogin.json();
+const claims = JSON.parse(Buffer.from(registeredAccess.split('.')[1], 'base64url'));
+assert.equal(claims.user_id, registration.username);
+assert.equal(claims.sub, registration.username);
+assert.equal(claims.email, registration.email);
+assert.equal((await request('/api/auth/me', { token: registeredRefresh })).status, 401);
+const me = await request('/api/auth/me', { token: registeredAccess });
+assert.equal(me.status, 200);
+assert.deepEqual(await me.json(), profile);
+assert.equal((await request('/api/auth/refresh', { body: { refresh_token: registeredAccess } })).status, 401);
+const refreshed = await request('/api/auth/refresh', { body: { refresh_token: registeredRefresh } });
+assert.equal(refreshed.status, 200);
+const refreshedAccess = (await refreshed.json()).access_token;
+const welcome = await Promise.all([request('/api/accounts', { token: refreshedAccess }),
+  request('/api/accounts', { token: refreshedAccess })]);
+assert.ok(welcome.every(response => response.status === 200));
+const [welcomeFirst, welcomeSecond] = await Promise.all(welcome.map(response => response.json()));
+assert.deepEqual(welcomeFirst, welcomeSecond);
+assert.equal(welcomeFirst.length, 1);
+assert.equal(welcomeFirst[0].balanceCents, 100_000);
+assert.equal(welcomeFirst[0].currency, 'MAD');
+const savings = await request('/api/accounts', { token: refreshedAccess, body: { type: 'SAVINGS' } });
+assert.equal(savings.status, 201);
+assert.equal((await savings.json()).balanceCents, 0);
+const jwks = await request('/api/auth/jwks');
+assert.equal((await jwks.json()).keys[0].kty, 'RSA');
+assert.equal((await register({
+  full_name: 'Utilisateur sans identifiant', email: 'anonymous-' + registration.email, password: registrationPassword,
+})).status, 201);
+console.log('Inscription, validation en français, unicité et connexion du nouvel utilisateur vérifiées.');
 
 assert.equal((await login('salma', 'mot-de-passe-incorrect')).status, 401);
 const salmaResponse = await login('salma');
@@ -64,7 +145,7 @@ if (process.argv.includes('--compose-tokens')) {
     'print(token)',
     'print(RefreshToken.for_user(user))',
   ].join('; ');
-  const tokens = execFileSync('docker', ['compose', 'exec', '-T', 'identity', 'python', 'manage.py',
+  const tokens = execFileSync('docker', ['compose', 'exec', '-T', 'identity-service', 'python', 'manage.py',
     'shell', '--verbosity', '0', '-c', tokenCode], { encoding: 'utf8' }).trim().split(/\r?\n/).slice(-2);
   assert.equal(tokens.length, 2);
   for (const token of tokens) {
@@ -94,7 +175,10 @@ assert.equal((await transfer(salma, { ...payment, amountCents: 0 })).status, 400
 assert.equal((await transfer(salma, { ...payment, amountCents: 10.5 })).status, 400);
 assert.equal((await transfer(salma, { ...payment, amountCents: beforeSalma[payment.source] + 1 })).status, 409);
 const key = randomUUID();
-const responses = await Promise.all([transfer(salma, payment, key), transfer(salma, payment, key)]);
+const canonicalPayment = {
+  fromAccountId: payment.source, toAccountNumber: payment.destination, amount: 125.10, description: 'Test de virement',
+};
+const responses = await Promise.all([transfer(salma, canonicalPayment, key), transfer(salma, canonicalPayment, key)]);
 const receipts = await Promise.all(responses.map(async response => {
   assert.equal(response.status, 200, await response.clone().text());
   return response.json();
@@ -103,6 +187,11 @@ assert.equal(receipts[0].reference, receipts[1].reference);
 assert.equal((await transfer(salma, { ...payment, amountCents: 1 }, key)).status, 409);
 assert.equal((await accounts(salma))[payment.source], beforeSalma[payment.source] - payment.amountCents);
 assert.equal((await accounts(amine))[payment.destination], beforeAmine[payment.destination] + payment.amountCents);
+const aggregate = await request('/api/transfers', { token: salma });
+assert.equal(aggregate.status, 200);
+const aggregateEntry = (await aggregate.json()).find(item => item.reference === receipts[0].reference);
+assert.equal(aggregateEntry.description, canonicalPayment.description);
+assert.equal(aggregateEntry.accountNumber, payment.source);
 for (const [account, token, amount] of [[payment.source, salma, -12510], [payment.destination, amine, 12510]]) {
   const response = await request('/api/accounts/' + account + '/operations', { token });
   assert.equal(response.status, 200);

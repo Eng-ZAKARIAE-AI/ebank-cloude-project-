@@ -1,0 +1,7 @@
+services:
+  frontend:
+    ports:
+      - "${EBANK_BIND:-127.0.0.1}:${EBANK_TLS_PORT:-443}:8443"
+    volumes:
+      - ./frontend/tls.conf:/etc/nginx/ebank-listeners/tls.conf:ro
+      - ${EBANK_TLS_DIR:-./tls}:/etc/nginx/ebank-certificates:ro

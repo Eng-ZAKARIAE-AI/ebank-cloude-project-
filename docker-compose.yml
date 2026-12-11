@@ -1,0 +1,137 @@
+name: ebank
+
+x-identity-env: &identity-env
+  PGHOST: identity-db
+  PGDATABASE: identity
+  PGUSER: ebank_identity
+  PGPASSWORD: ${IDENTITY_DB_PASSWORD:-identity-local-only}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-compose-local-only-replace-outside-docker}
+  JWT_PRIVATE_KEY_FILE: /keys/private.pem
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-EBank-Demo-2026}
+
+x-banking-env: &banking-env
+  BANKING_JDBC_URL: jdbc:postgresql://banking-db:5432/banking
+  PGUSER: ebank_banking
+  PGPASSWORD: ${BANKING_DB_PASSWORD:-banking-local-only}
+  JWT_PUBLIC_KEY_LOCATION: file:/keys/public.pem
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  identity-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_PASSWORD: ${IDENTITY_DB_ADMIN_PASSWORD:-identity-admin-local-only}
+      APP_DB_USER: ebank_identity
+      APP_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-identity-local-only}
+    networks: [identity-data]
+    volumes:
+      - identity-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-ebank.sh:ro
+
+  banking-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: banking
+      POSTGRES_PASSWORD: ${BANKING_DB_ADMIN_PASSWORD:-banking-admin-local-only}
+      APP_DB_USER: ebank_banking
+      APP_DB_PASSWORD: ${BANKING_DB_PASSWORD:-banking-local-only}
+    networks: [banking-data]
+    volumes:
+      - banking-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-ebank.sh:ro
+
+  keys:
+    image: ebank-identity:local
+    build: ./identity-service
+    user: "0"
+    environment:
+      PUBLIC_KEY_DIR: /public
+    command: ["python", "generate_keys.py"]
+    network_mode: none
+    volumes:
+      - jwt-private:/keys
+      - jwt-public:/public
+
+  identity-migrate:
+    image: ebank-identity:local
+    pull_policy: never
+    environment: *identity-env
+    command: ["sh", "-ec", "python manage.py migrate --noinput && python manage.py seed_demo"]
+    networks: [identity-data]
+    volumes:
+      - jwt-private:/keys:ro
+    depends_on:
+      keys:
+        condition: service_completed_successfully
+      identity-db:
+        condition: service_healthy
+
+  identity-service:
+    image: ebank-identity:local
+    pull_policy: never
+    environment: *identity-env
+    networks: [application, identity-data]
+    volumes:
+      - jwt-private:/keys:ro
+    depends_on:
+      identity-migrate:
+        condition: service_completed_successfully
+
+  banking-migrate:
+    image: ebank-banking:local
+    build: ./banking-service
+    environment: *banking-env
+    command: ["--migrate-only", "--spring.main.web-application-type=none", "--spring.flyway.enabled=true"]
+    networks: [banking-data]
+    depends_on:
+      banking-db:
+        condition: service_healthy
+
+  banking-service:
+    image: ebank-banking:local
+    pull_policy: never
+    environment: *banking-env
+    networks: [application, banking-data]
+    volumes:
+      - jwt-public:/keys:ro
+    depends_on:
+      keys:
+        condition: service_completed_successfully
+      banking-migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    image: ebank-frontend:local
+    build: ./frontend
+    environment:
+      IDENTITY_ORIGIN: http://identity-service:8000
+      BANKING_ORIGIN: http://banking-service:8080
+    networks: [edge, application]
+    ports:
+      - "${EBANK_BIND:-127.0.0.1}:${EBANK_PORT:-80}:8080"
+    depends_on:
+      - identity-service
+      - banking-service
+
+networks:
+  edge:
+  application:
+    internal: true
+  identity-data:
+    internal: true
+  banking-data:
+    internal: true
+
+volumes:
+  identity-data:
+  banking-data:
+  jwt-private:
+  jwt-public:

@@ -4,34 +4,75 @@ EBank est un projet académique de banque en ligne simulée. Un client peut se c
 
 ## Périmètre de la première version
 
-- Se connecter avec un utilisateur de démonstration et se déconnecter.
-- Consulter ses comptes, leurs soldes et leur historique d’opérations.
+- Créer un profil EBank, se connecter et se déconnecter.
+- Obtenir un compte courant de bienvenue, ouvrir un compte supplémentaire et consulter le solde total et l’historique.
 - Envoyer un virement en MAD vers un compte bénéficiaire de démonstration.
 - Refuser un montant invalide, un solde insuffisant ou un débit depuis le compte d’un autre utilisateur.
 - Afficher une confirmation avec une référence de virement.
 
-Les comptes, les clients et les fonds sont fictifs. Les paiements par carte, les virements interbancaires et l’ouverture de compte sont hors périmètre de cette première version.
+Les comptes, les clients et les fonds sont fictifs. Le premier accès à l’API Comptes ouvre automatiquement un compte courant avec 1 000 MAD de démonstration. Les comptes supplémentaires commencent à zéro. Les utilisateurs prédéfinis conservent leurs comptes et leurs soldes. Les paiements par carte et les virements interbancaires sont hors périmètre.
 
 ## Démarrer en local
 
-La version déployée sur Azure est disponible à l’adresse [EBank — Espace client](http://102.37.105.205:8080/).
-
-Exécuter ces commandes à la racine du dépôt avec Docker et Docker Compose v2.
+Installer Docker avec la commande `docker compose` (incluse dans Docker Desktop), puis ouvrir un terminal à la racine du dépôt. Node.js 22 ou supérieur est requis sur la machine hôte pour le script de test. Docker fournit Python, Java et PostgreSQL.
 
 ```sh
+docker compose version
+docker compose config --quiet
 docker compose up --build -d
 docker compose ps -a
 ```
 
-Ouvrir [l’espace client EBank](http://localhost:8080). Les deux utilisateurs locaux, `salma` et `amine`, ont le mot de passe de démonstration `EBank-Demo-2026`. Se connecter avec `salma` et envoyer un petit montant depuis `EB-100001` vers `EB-200001`. Se connecter ensuite avec `amine` pour voir le crédit dans son historique.
+Les services `frontend`, `identity-service`, `banking-service`, `identity-db` et `banking-db` doivent être démarrés. Les tâches `keys`, `identity-migrate` et `banking-migrate` s’arrêtent normalement avec le code `0` après la génération des clés RSA et l’application des migrations.
 
-Compose initialise PostgreSQL, génère les clés RSA locales et applique les migrations avant le démarrage des API. Pour libérer les conteneurs en conservant les soldes, exécuter `docker compose down`. Pour changer le port local ou le mot de passe de démonstration, définir `EBANK_PORT` ou `DEMO_PASSWORD` dans un fichier `.env` à la racine.
+Ouvrir [l’espace client EBank](http://localhost). Créer un profil depuis **Créer un compte**, puis se connecter. Le tableau de bord affiche le compte courant et son solde de bienvenue. Ouvrir un compte épargne depuis **Mes comptes**, puis envoyer un virement avec un libellé depuis le tableau de bord. Le virement apparaîtra dans l’historique.
 
-Sur une base de démonstration fraîche, la commande suivante rejoue le parcours complet via Nginx et modifie les soldes de test. Utiliser Node.js 22 ou supérieur. Si le port ou le mot de passe ont été personnalisés, fournir `EBANK_URL` et `DEMO_PASSWORD` dans l’environnement de Node.
+Les utilisateurs locaux `salma` et `amine` ont le mot de passe de démonstration `EBank-Demo-2026`. Avec `salma`, on peut envoyer un virement de `EB-100001` vers `EB-200001`, puis se connecter avec `amine` pour vérifier le crédit.
+
+Pour personnaliser les paramètres, copier `.env.example` vers `.env` avant le premier démarrage avec `Copy-Item .env.example .env` sous PowerShell ou `cp .env.example .env` sous Bash. Si le port 80 est occupé, renseigner `EBANK_PORT=8080` dans `.env` et ouvrir [la démo sur le port 8080](http://localhost:8080).
 
 ```sh
+docker compose logs --tail 100 frontend identity-service banking-service
+docker compose down
+```
+
+`docker compose down` arrête la pile et conserve ses données.
+
+Pour activer HTTPS sur le port 443, placer `fullchain.pem` et `privkey.pem` pour votre nom d’hôte dans le répertoire `tls/` ou définir `EBANK_TLS_DIR`. Le certificat doit être approuvé par votre navigateur. Démarrer avec `docker compose -f docker-compose.yml -f docker-compose.tls.yml up --build -d`.
+
+Si vous utilisez l’ancienne version à base PostgreSQL partagée, exportez `identity` et `banking` du conteneur précédent avec `pg_dump --no-owner --no-privileges` avant d’arrêter l’ancienne pile. Pour restaurer ces exports dans les nouveaux volumes vierges, démarrez d’abord `docker compose up -d identity-db banking-db`, importez chaque export avec `psql` en tant que rôle applicatif de la base correspondante, puis démarrez la pile complète pour appliquer les nouvelles migrations. Le volume partagé précédent reste disponible pour les exports.
+
+### Tester avec Docker Compose
+
+Pour vérifier rapidement la pile en cours d’exécution sur le port 80, lancer `node scripts/smoke.mjs --health-only`. Le script attend que Nginx et les deux API répondent, puis vérifie qu’une requête sans jeton reçoit un code `401`. Pour un autre port, renseigner `EBANK_URL` dans l’environnement du terminal.
+
+Le test complet crée des utilisateurs, ouvre des comptes et modifie les soldes de démonstration. Les commandes suivantes lancent une pile dédiée `ebank-smoke` sur le port 18097 avec ses propres volumes. Garder le même terminal pour que le script puisse aussi vérifier le rejet des jetons expirés ou de renouvellement dans le bon projet Compose.
+
+**PowerShell**
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'ebank-smoke'
+$env:EBANK_BIND = '127.0.0.1'
+$env:EBANK_PORT = '18097'
+$env:EBANK_URL = 'http://127.0.0.1:18097'
+$env:DEMO_PASSWORD = 'EBank-Demo-2026'
+docker compose up --build -d
 node scripts/smoke.mjs --compose-tokens
 ```
+
+**Bash**
+
+```sh
+export COMPOSE_PROJECT_NAME=ebank-smoke
+export EBANK_BIND=127.0.0.1
+export EBANK_PORT=18097
+export EBANK_URL=http://127.0.0.1:18097
+export DEMO_PASSWORD=EBank-Demo-2026
+docker compose up --build -d
+node scripts/smoke.mjs --compose-tokens
+```
+
+Le script couvre l’inscription, la validation en français, la connexion, l’ouverture d’un compte, le contrôle des accès, l’historique et l’idempotence des virements concurrents. En cas d’échec, consulter `docker compose -p ebank-smoke logs --tail 100`. Pour supprimer la pile de test et ses données, exécuter `docker compose -p ebank-smoke down --volumes`, puis fermer le terminal de test.
 
 ## Architecture proposée
 
@@ -46,10 +87,10 @@ flowchart LR
 
 | Composant | Responsabilité | Technologies proposées |
 | --- | --- | --- |
-| Frontend | Écrans de connexion, tableau de bord, historique et formulaire de virement | React, TypeScript, Vite, Nginx |
-| Service Identité | Utilisateurs de démonstration, connexion et émission de jetons signés | Python, Django, Django REST Framework, Simple JWT |
+| Frontend | Connexion, inscription, tableau de bord, historique et virement | React, TypeScript, Vite, Tailwind CSS, Nginx |
+| Service Identité | Inscription, connexion, profil, renouvellement et clés publiques | Python, Django, Django REST Framework, Simple JWT |
 | Service Comptes et Virements | Comptes bancaires, contrôle des accès, soldes et registre des opérations | Java, Spring Boot, Spring Security, Spring Data JPA, Maven |
-| Données | Deux bases logiques, `identity` et `banking`, sur un serveur PostgreSQL partagé | PostgreSQL, migrations Django pour `identity`, Flyway pour `banking` |
+| Données | Deux conteneurs PostgreSQL en local et deux bases logiques sur le serveur managé Azure | PostgreSQL, migrations Django pour `identity`, Flyway pour `banking` |
 
 Chaque microservice dispose de sa propre image Docker, de ses propres migrations et d’un rôle PostgreSQL limité à sa base. Nginx sert le frontend et route les appels `/api` sur le même domaine.
 
@@ -57,11 +98,29 @@ Django utilise son système d’authentification pour gérer les utilisateurs et
 
 Le service Comptes et Virements enregistre le débit, le crédit et les écritures d’historique dans une seule transaction PostgreSQL. Il conserve les montants en centimes et verrouille les deux comptes dans un ordre stable pendant l’opération pour contrôler le solde lors de virements simultanés. Une clé d’idempotence associée à l’utilisateur évite de débiter deux fois si la même demande est rejouée.
 
+### API REST
+
+Les routes protégées utilisent l’en-tête `Authorization: Bearer <access_token>`. Le jeton d’accès contient un `sub` et un `user_id` qui correspondent à l’identifiant EBank, ainsi que l’adresse `email`. L’interface conserve le jeton en mémoire et revient à `/login` si une requête authentifiée reçoit un code `401`.
+
+| Route | Contrat |
+| --- | --- |
+| `POST /api/auth/register` | `email`, `password` et `full_name`. Le formulaire permet aussi de choisir `username` et de fournir `confirm_password`. Retour `201` avec le profil. |
+| `POST /api/auth/login` | `email` ou `username`, avec `password`. Retour `access_token` et `refresh_token`. |
+| `POST /api/auth/refresh` | `refresh_token`. Retour d’un nouvel `access_token`. |
+| `GET /api/auth/me` | Profil de l’utilisateur authentifié. |
+| `GET /api/auth/jwks` | Clé de vérification RSA publique au format JWKS. Spring Boot reçoit cette même clé via la configuration du déploiement. |
+| `GET /api/accounts` | Comptes du client avec identifiant, numéro, type, devise et solde en centimes. Crée le compte de bienvenue lors du premier accès. |
+| `POST /api/accounts` | `type` vaut `CHECKING` ou `SAVINGS`. Retour `201` avec le nouveau compte. |
+| `GET /api/transfers` | Historique des débits et crédits de l’utilisateur. |
+| `POST /api/transfers` | `fromAccountId`, `toAccountNumber`, `amount` en MAD et `description` facultative. Fournir un en-tête `Idempotency-Key` de type UUID pour rejouer la demande en sécurité. |
+
 ## Conteneurs et déploiement Azure
+
+[Lien de la démonstration Azure existante](http://102.37.105.205:8080/).
 
 | Environnement | Configuration proposée |
 | --- | --- |
-| Local | Docker Compose lance le frontend, les deux microservices et un conteneur PostgreSQL avec un volume persistant. Un jeu de données crée deux utilisateurs et plusieurs comptes fictifs. |
+| Local | Nginx est le seul port publié sur l’hôte, par défaut HTTP 80. Un réseau applicatif interne relie Nginx aux deux services. Chaque PostgreSQL dispose de son propre réseau interne et volume. |
 | Azure | Trois Azure Container Apps exécutent les images. Le frontend est accessible en HTTPS et les deux services backend utilisent un ingress interne. |
 | Données Azure | Azure Database for PostgreSQL Flexible Server héberge les deux bases. Un réseau virtuel et une zone DNS privée permettent aux services et aux jobs de migration d’y accéder. |
 | Registre, secrets et logs | Azure Container Registry stocke les images. Les applications utilisent une identité managée pour les récupérer et accèdent à leurs secrets applicatifs via Key Vault. Log Analytics centralise les journaux. |
@@ -106,22 +165,62 @@ Références Microsoft Learn pour [GitHub Actions et Container Apps](https://lea
 ## Structure du dépôt
 
 ```text
-ebank/
-├── frontend/
-├── services/
-│   ├── identity/
-│   └── banking/
-├── infra/
-├── scripts/
+.
+├── frontend/                              # React, Vite et Nginx
+│   ├── src/
+│   │   ├── main.tsx                       # Monte React
+│   │   ├── App.tsx                        # Sélectionne la page selon la session
+│   │   ├── pages/                         # LoginPage, RegisterPage, DashboardPage
+│   │   ├── components/                    # Mise en page, formulaires, comptes, historique
+│   │   ├── hooks/                         # Session, formulaires d’authentification, données bancaires
+│   │   ├── services/                      # Client HTTP, API identité et API bancaire
+│   │   ├── types.ts                       # Types partagés
+│   │   ├── utils/                         # Formatage et lecture des montants
+│   │   └── style.css
+│   ├── nginx.conf                         # SPA et proxy inverse des API
+│   ├── package.json
+│   └── Dockerfile
+├── identity-service/                      # Django, DRF et Simple JWT
+│   ├── ebank/
+│   │   ├── urls.py                        # Routes sous /api/auth
+│   │   ├── views.py                       # Traitement HTTP
+│   │   ├── serializers.py                 # Validation des données et sérialisation du profil
+│   │   ├── services.py                    # Règles d’identité et logique JWT
+│   │   ├── settings.py
+│   │   ├── migrations/
+│   │   └── management/commands/seed_demo.py
+│   ├── manage.py
+│   ├── requirements.txt
+│   └── Dockerfile
+├── banking-service/                       # Spring Boot et Maven
+│   ├── src/main/
+│   │   ├── java/ma/ebank/banking/
+│   │   │   ├── BankingApplication.java
+│   │   │   ├── controller/                # Routes comptes et virements, réponses d’erreur
+│   │   │   ├── dto/                       # Requêtes et réponses de l’API
+│   │   │   ├── service/                   # Ouverture de comptes et virements transactionnels
+│   │   │   ├── entity/                    # Modèle des comptes bancaires
+│   │   │   ├── repository/                # Accès PostgreSQL et verrouillage des comptes
+│   │   │   ├── security/                  # Validation JWT
+│   │   │   └── exception/                 # Exceptions métier
+│   │   └── resources/
+│   │       ├── application.yml
+│   │       └── db/migration/              # Migrations Flyway
+│   ├── pom.xml
+│   └── Dockerfile
+├── infra/                                 # Infrastructure Azure et initialisation PostgreSQL
+├── scripts/smoke.mjs                      # Tests d’intégration via Nginx
 ├── .github/workflows/
-├── compose.yaml
+├── docker-compose.yml
+├── docker-compose.tls.yml
+├── .env.example
 └── README.md
 ```
 
-## Plan de réalisation et démonstration
+## Scénario de démonstration
 
-1. **Application locale** — Créer les écrans, les API REST et les migrations. Vérifier que Spring Boot accepte un jeton d’accès émis par Django et rejette un jeton expiré ou un jeton de rafraîchissement. Tester un virement réussi, un solde insuffisant, un accès interdit et le rejeu d’une demande.
-2. **Docker** — Ajouter un Dockerfile par composant. Vérifier qu’un lancement avec Docker Compose démarre l’ensemble et que PostgreSQL conserve les données entre deux redémarrages.
+1. **Application locale** — Inscrire un utilisateur, vérifier le compte de bienvenue et ouvrir un compte épargne. Tester un virement réussi, un solde insuffisant, un accès interdit et le rejeu d’une demande.
+2. **Docker** — Afficher les conteneurs, les deux bases séparées et les migrations. Redémarrer la pile et vérifier la conservation des comptes et des soldes.
 3. **Azure et CI/CD** — Provisionner les ressources, configurer GitHub Actions et vérifier l’accès à l’URL publique après le premier déploiement.
 4. **Soutenance** — Présenter l’architecture, effectuer un virement fictif, puis intégrer séparément un changement React, un changement Django et un changement Spring Boot. Pour chaque changement, montrer l’exécution GitHub Actions, la nouvelle révision Azure et le résultat sur l’application publique.
 
