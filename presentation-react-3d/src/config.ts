@@ -1,5 +1,5 @@
 export const defense = {
-  team: 'Zakariae & Oussama &\nYahya & Larwano',
+  team: 'Zakariae & Yahya &\nOussama & Larwano',
   date: '23 décembre 2026',
   supervisor: 'Pr. Fartitcho',
   demo: 'https://ebank-frontend.greensmoke-74d9bb3d.francecentral.azurecontainerapps.io/',
