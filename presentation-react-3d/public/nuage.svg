@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 600" fill="none" stroke="#CFFFDC" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="glass" x2=".45" y2="1">
+      <stop stop-color="#CFFFDC"/><stop offset=".44" stop-color="#68BA7F"/><stop offset="1" stop-color="#2E6F40"/>
+    </linearGradient>
+    <linearGradient id="dark" x2="1" y2=".3">
+      <stop stop-color="#2E6F40"/><stop offset=".5" stop-color="#253D2C"/><stop offset="1" stop-color="#68BA7F"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#CFFFDC"/><stop offset="1" stop-color="#68BA7F" stop-opacity="0"/>
+    </radialGradient>
+    <path id="cloud" d="M250 280C159 280 160 161 238 154C258 49 403 49 428 154C520 147 527 280 444 280Z"/>
+    <path id="plate" d="M195 337Q182 330 195 323L341 258Q355 252 370 258L525 323Q538 330 525 337L375 409Q360 416 345 409Z"/>
+    <g id="layer">
+      <use xlink:href="#plate" fill="url(#dark)" y="16" stroke="#68BA7F"/>
+      <use xlink:href="#plate" fill="url(#dark)" y="8" stroke="none"/>
+      <use xlink:href="#plate" fill="#2E6F40"/>
+      <ellipse cx="360" cy="330" rx="124" ry="54" fill="url(#light)" stroke="none"/>
+    </g>
+    <g id="node" stroke-width="1.5">
+      <path d="M-35-34 0-49 52-32V29L16 47 -35 31Z" fill="url(#glass)"/>
+      <path d="M16-17 52-32V29L16 47Z" fill="url(#dark)"/>
+      <path d="M16-17V47L-35 31V-34Z" fill="#2E6F40"/>
+    </g>
+  </defs>
+  <ellipse cx="360" cy="433" rx="309" ry="101" stroke="#68BA7F" opacity=".48" stroke-dasharray="4 6"/>
+  <ellipse cx="360" cy="433" rx="275" ry="83" stroke="#68BA7F" opacity=".38"/>
+  <path d="M115 176V296L360 407 616 292V177M115 433V460L360 353 606 460V417" stroke="#68BA7F" stroke-width="2.5"/>
+  <use xlink:href="#layer" y="62"/><use xlink:href="#layer" y="31"/><use xlink:href="#layer"/>
+  <ellipse cx="360" cy="328" rx="90" ry="35"/><ellipse cx="360" cy="328" rx="75" ry="28"/>
+  <ellipse cx="360" cy="300" rx="190" ry="100" fill="url(#light)" stroke="none"/>
+  <use xlink:href="#cloud" x="27" y="-7" fill="url(#dark)" stroke-width="2"/>
+  <use xlink:href="#cloud" fill="url(#glass)" stroke-width="4"/>
+  <path stroke-width="8" d="M289 182 348 150 407 182ZM307 195V234M334 195V234M362 195V234M389 195V234M292 245H404M283 258H413"/>
+  <g transform="translate(111 180)"><use xlink:href="#node"/><g stroke-width="3" transform="translate(-10 6) skewY(16)"><ellipse cy="-13" rx="15" ry="6"/><path d="M-15-13V13A15 6 0 0 0 15 13V-13M-15 0A15 6 0 0 0 15 0"/></g></g>
+  <g transform="translate(607 180)"><use xlink:href="#node" transform="scale(-1 1)"/><path d="M10-13 25-7V5Q25 15 10 26Q-5 21-5 10V0ZM3 7 9 12 18 1" stroke-width="3"/></g>
+  <g transform="translate(111 413)"><use xlink:href="#node"/><path d="M-19-4 -29 4 -19 16 M0 1 10 12 0 21M-6-7 -13 22" stroke-width="3"/></g>
+  <g transform="translate(607 413)"><use xlink:href="#node" transform="scale(-1 1)"/><path d="M-5-4 26-13V0L-5 9ZM-5 15 26 6V18L-5 27Z" stroke-width="3"/></g>
+</svg>
