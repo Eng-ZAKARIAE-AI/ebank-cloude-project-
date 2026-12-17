@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "browser-check",
+  "evidenceKind": "automated-browser",
+  "status": "fail",
+  "visualReview": "not-requested",
+  "provenance": "current",
+  "deliveryReceiptId": "01c17238-0ce4-4022-9303-42175a60382c",
+  "artifact": {
+    "path": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html",
+    "sha256": "b63744bac3d96c94fb89a602d120fa130e725966cb901910fbce8f6cd3787002",
+    "bytes": 946965
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html"
+      },
+      "evidence": {
+        "reason": "EPERM: operation not permitted, lstat 'C:\\Users\\pc\\AppData'"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "containment": {
+    "status": "fail",
+    "policy": "fit-or-reader-declared-readable-vertical-scroll",
+    "viewports": []
+  },
+  "themeStates": {
+    "status": "fail",
+    "viewports": []
+  },
+  "readability": {
+    "status": "fail",
+    "minimumProjectedNodeTextPx": 6,
+    "viewports": []
+  },
+  "viewerChrome": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "not-requested",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "directory": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\review-2",
+    "receipt": "ebank-architecture.browser-check.json",
+    "files": []
+  },
+  "error": "EPERM: operation not permitted, lstat 'C:\\Users\\pc\\AppData'"
+}

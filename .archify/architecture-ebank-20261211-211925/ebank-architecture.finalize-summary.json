@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\candidate.json",
+    "sha256": "2ea27136286ca12ddc9b35786143c90d6d28d096ba17c5f092c20a89c041c15c",
+    "bytes": 7522
+  },
+  "artifact": {
+    "path": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html",
+    "sha256": "b5302968c4e3065215c6abbba73c408b73bbcfdbaacf6f2dfc4eface8292201c",
+    "bytes": 946948
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "autoRepair": {
+    "originalSha256": "678fb8af24f94fbfd2887c858dc386320d33d4f83ff758542fd4ac1542fb4a3b",
+    "repairedSha256": "2ea27136286ca12ddc9b35786143c90d6d28d096ba17c5f092c20a89c041c15c",
+    "sourceRanges": [
+      {
+        "path": "/components/3/sources/1",
+        "endLine": [
+          61,
+          59
+        ]
+      },
+      {
+        "path": "/components/4/sources/2",
+        "endLine": [
+          31,
+          29
+        ]
+      }
+    ],
+    "outcome": "reverted"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html"
+      },
+      "evidence": {
+        "reason": "EPERM: operation not permitted, lstat 'C:\\Users\\pc\\AppData'"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5111,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

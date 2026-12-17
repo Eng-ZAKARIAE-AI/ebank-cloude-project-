@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "browser-check",
+  "evidenceKind": "automated-browser",
+  "status": "fail",
+  "visualReview": "not-requested",
+  "provenance": "current",
+  "deliveryReceiptId": "09b6d0a5-259f-407e-ab4c-39abb68302f1",
+  "artifact": {
+    "path": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html",
+    "sha256": "b63744bac3d96c94fb89a602d120fa130e725966cb901910fbce8f6cd3787002",
+    "bytes": 946965
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools write pipe failed: stream closed\nChrome process: still running.\nChrome stderr:\n[23352:2604:1211/212043.840:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:546] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set usagestats; result: 5\r\n[23352:2604:1211/212043.840:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:589] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set urlstats; result: 5\r\n[23352:2604:1211/212049.909:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:546] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set usagestats; result: 5\r\n[23352:2604:1211/212049.909:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:589] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set urlstats; result: 5\r\n[23352:9484:1211/212049.909:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:2604:1211/212049.909:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:9484:1211/212050.002:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:21320:1211/212050.017:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:9484:1211/212050.029:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:2604:1211/212050.030:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:9484:1211/212050.052:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:9484:1211/212050.084:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:3012:1211/212050.085:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:21964:1211/212050.092:ERROR:services\\device\\public\\cpp\\geolocation\\system_geolocation_source_win.cc:124] Failed to create IAppCapability: Accès refusé. (0x80070005)\r\n[23352:9484:1211/212050.098:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:9484:1211/212050.098:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:404] GPU process isn't usable. Goodbye.\nChrome transport: Node v26.14.0, libuv 1.52.1, win32; pid=23352, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=1848, messages=4, bufferedBytes=0.\nChrome write pipe: writable=false, ended=true, destroyed=true, completedWrites=4, writtenBytes=332, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "containment": {
+    "status": "fail",
+    "policy": "fit-or-reader-declared-readable-vertical-scroll",
+    "viewports": []
+  },
+  "themeStates": {
+    "status": "fail",
+    "viewports": []
+  },
+  "readability": {
+    "status": "fail",
+    "minimumProjectedNodeTextPx": 6,
+    "viewports": []
+  },
+  "viewerChrome": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "not-requested",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "directory": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\review-3",
+    "receipt": "ebank-architecture.browser-check.json",
+    "files": []
+  },
+  "error": "Chrome DevTools write pipe failed: stream closed\nChrome process: still running.\nChrome stderr:\n[23352:2604:1211/212043.840:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:546] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set usagestats; result: 5\r\n[23352:2604:1211/212043.840:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:589] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set urlstats; result: 5\r\n[23352:2604:1211/212049.909:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:546] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set usagestats; result: 5\r\n[23352:2604:1211/212049.909:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:589] Failed opening key Software\\Microsoft\\EdgeUpdate\\ClientStateMedium\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} to set urlstats; result: 5\r\n[23352:9484:1211/212049.909:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:2604:1211/212049.909:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:9484:1211/212050.002:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:21320:1211/212050.017:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:9484:1211/212050.029:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:2604:1211/212050.030:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:9484:1211/212050.052:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:9484:1211/212050.084:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:3012:1211/212050.085:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\archify-visual-check-profile-r1bhmL\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus. (0x20)\r\n[23352:21964:1211/212050.092:ERROR:services\\device\\public\\cpp\\geolocation\\system_geolocation_source_win.cc:124] Failed to create IAppCapability: Accès refusé. (0x80070005)\r\n[23352:9484:1211/212050.098:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1097] GPU process exited unexpectedly: exit_code=-1073741790\r\n[23352:9484:1211/212050.098:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:404] GPU process isn't usable. Goodbye.\nChrome transport: Node v26.14.0, libuv 1.52.1, win32; pid=23352, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=1848, messages=4, bufferedBytes=0.\nChrome write pipe: writable=false, ended=true, destroyed=true, completedWrites=4, writtenBytes=332, bufferedBytes=0."
+}

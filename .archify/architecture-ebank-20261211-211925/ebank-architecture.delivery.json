@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d978f035-acf5-44a6-8ae1-72c56ad7f43e",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\candidate.json",
+  "output": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html",
+  "specification": {
+    "sha256": "2b1125021c820ea22ea7894f95d2c6e46a01de74303ca4654171ad78f6c5f521",
+    "bytes": 7536
+  },
+  "artifact": {
+    "sha256": "775d2995b7ac12319d8b411a072ad43616b729b387a1e7ba0c0ac4a43591b725",
+    "bytes": 946990
+  }
+}

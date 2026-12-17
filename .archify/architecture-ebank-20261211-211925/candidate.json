@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "eBank Runtime Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-ebank-20261211-211925/ebank-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:Eng-ZAKARIAE-AI/ebank-cloude-project-.git",
+      "revision": "4ff9d643aa02efd918f417c4d46b49017315d509",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "React Web App",
+      "sublabel": "Runs in the browser",
+      "explanation": "Users sign in, view balances and history, and submit transfers. The browser receives the access token from the login response and includes it as a Bearer token on subsequent same-origin banking requests.",
+      "sources": [
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 46,
+          "end_line": 57,
+          "label": "Sign-in request"
+        },
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 135,
+          "end_line": 154,
+          "label": "Accounts and history requests"
+        },
+        {
+          "path": "frontend/src/api.ts",
+          "line": 12,
+          "end_line": 24,
+          "label": "Bearer header and same-origin fetch"
+        }
+      ]
+    },
+    {
+      "id": "nginx",
+      "type": "frontend",
+      "label": "Nginx",
+      "sublabel": "Static assets and API proxy",
+      "explanation": "Serves the React bundle and forwards same-origin API requests. Docker Compose exposes Nginx on loopback and uses HTTP upstreams. The Azure configuration gives the frontend public HTTPS ingress and uses internal HTTPS origins for both services.",
+      "sources": [
+        {
+          "path": "frontend/default.conf.template",
+          "line": 14,
+          "end_line": 28,
+          "label": "SPA and API routing"
+        },
+        {
+          "path": "compose.yaml",
+          "line": 87,
+          "end_line": 97,
+          "label": "Local upstreams and published port"
+        },
+        {
+          "path": "infra/azure/components.bicep",
+          "line": 59,
+          "end_line": 62,
+          "label": "Internal HTTPS upstreams"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "backend",
+      "label": "Identity API",
+      "sublabel": "Django · signs RS256 JWTs",
+      "explanation": "Django authenticates credentials against its user store. On successful login it signs an access token with its RSA private key and returns it to the browser through Nginx. Its database connection uses the identity role.",
+      "sources": [
+        {
+          "path": "services/identity/ebank/urls.py",
+          "line": 16,
+          "end_line": 27,
+          "label": "Authenticate and issue access token"
+        },
+        {
+          "path": "services/identity/ebank/settings.py",
+          "line": 15,
+          "end_line": 44,
+          "label": "Identity database and RSA signing"
+        },
+        {
+          "path": "infra/azure/components.bicep",
+          "line": 35,
+          "end_line": 44,
+          "label": "Azure database and signing key configuration"
+        }
+      ]
+    },
+    {
+      "id": "banking",
+      "type": "backend",
+      "label": "Banking API",
+      "sublabel": "Spring Boot · verifies JWTs",
+      "explanation": "Spring Security validates the token with a configured RSA public key. The banking service checks debit-account ownership and writes the debit, credit, and ledger entries in one PostgreSQL transaction. A per-user idempotency key protects against duplicate transfers.",
+      "sources": [
+        {
+          "path": "services/banking/src/main/java/ma/ebank/banking/BankingSecurity.java",
+          "line": 29,
+          "end_line": 54,
+          "label": "Stateless token verification"
+        },
+        {
+          "path": "services/banking/src/main/java/ma/ebank/banking/BankingController.java",
+          "line": 38,
+          "end_line": 53,
+          "label": "Accounts, history and transfer endpoints"
+        },
+        {
+          "path": "services/banking/src/main/java/ma/ebank/banking/BankingService.java",
+          "line": 50,
+          "end_line": 96,
+          "label": "Ownership and transactional transfer"
+        }
+      ]
+    },
+    {
+      "id": "identitydb",
+      "type": "database",
+      "label": "identity Database",
+      "sublabel": "Django users",
+      "explanation": "Django connects using a dedicated identity role and manages its schema through migrations. The identity and banking databases share one PostgreSQL server in Compose and in the Azure configuration.",
+      "sources": [
+        {
+          "path": "infra/postgres/init.sql",
+          "line": 1,
+          "end_line": 6,
+          "label": "Local roles and databases"
+        },
+        {
+          "path": "compose.yaml",
+          "line": 43,
+          "end_line": 54,
+          "label": "Django migrations and demo users"
+        },
+        {
+          "path": "services/identity/bootstrap_db.py",
+          "line": 19,
+          "end_line": 29,
+          "label": "Azure database and role bootstrap"
+        }
+      ]
+    },
+    {
+      "id": "bankingdb",
+      "type": "database",
+      "label": "banking Database",
+      "sublabel": "Accounts, transfers, ledger",
+      "explanation": "Flyway defines accounts, transfers, and ledger entries. Spring Boot connects to the banking database using its dedicated role. Azure configures the PostgreSQL connection over TLS.",
+      "sources": [
+        {
+          "path": "services/banking/src/main/resources/db/migration/V1__banking.sql",
+          "line": 1,
+          "end_line": 27,
+          "label": "Banking schema"
+        },
+        {
+          "path": "compose.yaml",
+          "line": 12,
+          "end_line": 16,
+          "label": "Local JDBC connection and role"
+        },
+        {
+          "path": "infra/azure/components.bicep",
+          "line": 46,
+          "end_line": 51,
+          "label": "Azure PostgreSQL connection and role"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Shared PostgreSQL server · two logical databases",
+      "wraps": [
+        "identitydb",
+        "bankingdb"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "browser",
+      "to": "nginx",
+      "label": "Same-origin web / API",
+      "variant": "emphasis"
+    },
+    {
+      "from": "nginx",
+      "to": "identity",
+      "label": "Sign-in request",
+      "variant": "security"
+    },
+    {
+      "from": "nginx",
+      "to": "banking",
+      "label": "Banking API + bearer JWT",
+      "variant": "security"
+    },
+    {
+      "from": "identity",
+      "to": "identitydb",
+      "label": "Read users"
+    },
+    {
+      "from": "banking",
+      "to": "bankingdb",
+      "label": "Read / write banking data"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Authentication",
+      "items": [
+        "Django returns an RS256 access token to React via Nginx after sign-in. React sends it back with banking requests. Spring verifies it locally using the configured RSA public key."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Deployment",
+      "items": [
+        "Locally, Docker Compose runs Nginx, both APIs, and persistent PostgreSQL. The Azure configuration uses three Container Apps, internal ingress for the APIs, and a privately networked PostgreSQL Flexible Server."
+      ]
+    }
+  ]
+}

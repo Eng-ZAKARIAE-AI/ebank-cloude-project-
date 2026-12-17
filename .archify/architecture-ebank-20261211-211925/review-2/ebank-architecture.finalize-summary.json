@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\candidate.json",
+    "sha256": "ef37b3f2f16f05de69aaef038ce8f6744d2f6b700b0cc658d8badc18ef9941e2",
+    "bytes": 7543
+  },
+  "artifact": {
+    "path": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html",
+    "sha256": "b63744bac3d96c94fb89a602d120fa130e725966cb901910fbce8f6cd3787002",
+    "bytes": 946965
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\ebank-architecture.html"
+      },
+      "evidence": {
+        "reason": "EPERM: operation not permitted, lstat 'C:\\Users\\pc\\AppData'"
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\review-2\\ebank-architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\review-2\\ebank-architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\pc\\Desktop\\S9\\cloud-project-with-oussama\\.archify\\architecture-ebank-20261211-211925\\review-2\\ebank-architecture.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3773,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}
